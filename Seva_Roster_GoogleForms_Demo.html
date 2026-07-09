@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volunteer Monthly Availability — August 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple:#673AB7;
+    --purple-dark:#5B2FA8;
+    --line:#DADCE0;
+    --ink:#202124;
+    --ink-soft:#5F6368;
+    --bg:#F0EBF8;
+    --red:#D93025;
+    --green:#188038;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Roboto',Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+
+  .demo-banner{background:#3C1A5B;color:#E8D9FF;font-size:12.5px;font-family:'JetBrains Mono',monospace,Roboto;
+    padding:8px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+  .demo-banner b{color:#C9A6FF;}
+  .demo-banner button{background:none;border:1px solid #E8D9FF55;color:#E8D9FF;font-family:inherit;font-size:11.5px;
+    padding:4px 10px;border-radius:6px;cursor:pointer;}
+  .demo-banner button:hover{border-color:#C9A6FF;color:#C9A6FF;}
+
+  .gf-tabs{max-width:700px;margin:20px auto 0;display:flex;gap:4px;padding:0 12px;}
+  .gf-tabs button{flex:1;background:#fff;border:1px solid var(--line);padding:9px 14px;font-size:13px;font-weight:500;
+    color:var(--ink-soft);cursor:pointer;border-radius:6px;font-family:'Roboto',sans-serif;}
+  .gf-tabs button.active{background:var(--purple);color:#fff;border-color:var(--purple);}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ===== FORM VIEW ===== */
+  .gf-wrap{max-width:700px;margin:16px auto 60px;padding:0 12px;}
+  .gf-topbar{height:10px;background:var(--purple);border-radius:8px 8px 0 0;}
+  .gf-card{background:#fff;border:1px solid var(--line);border-top:none;padding:28px 32px;}
+  .gf-card.header-card{border-radius:0 0 0 0;border-top:10px solid var(--purple);}
+  .gf-title{font-size:26px;font-weight:400;margin:0 0 8px;color:var(--ink);font-family:'Roboto',sans-serif;}
+  .gf-desc{font-size:13.5px;color:var(--ink-soft);line-height:1.6;margin:0;}
+  .gf-required-note{font-size:12.5px;color:var(--red);margin-top:16px;}
+
+  .gf-q-card{background:#fff;border:1px solid var(--line);border-top:1px solid var(--line);padding:24px 32px;margin-top:12px;
+    border-radius:8px;}
+  .gf-q-label{font-size:14.5px;font-weight:400;margin-bottom:14px;}
+  .gf-q-label .req{color:var(--red);margin-left:3px;}
+  .gf-select{width:100%;padding:10px 12px;border:none;border-bottom:1px solid var(--line);font-size:14px;
+    font-family:'Roboto',sans-serif;background:transparent;color:var(--ink);}
+  .gf-select:focus{outline:none;border-bottom:2px solid var(--purple);}
+  .gf-radio-row{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:14px;}
+  .gf-radio-row input[type=radio]{width:18px;height:18px;accent-color:var(--purple);cursor:pointer;}
+  .gf-radio-row label{cursor:pointer;}
+  .gf-event-block{padding:16px 0;border-bottom:1px solid #EEE;}
+  .gf-event-block:last-child{border-bottom:none;}
+  .gf-event-block .ev-name{font-size:14.5px;margin-bottom:8px;}
+  .gf-radios-inline{display:flex;gap:26px;}
+  .gf-textarea{width:100%;border:none;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px;
+    font-family:'Roboto',sans-serif;resize:vertical;min-height:50px;background:transparent;}
+  .gf-textarea:focus{outline:none;border-bottom:2px solid var(--purple);}
+  .gf-textarea::placeholder{color:#80868B;}
+
+  .gf-footer{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding:0 4px;}
+  .gf-submit-btn{background:var(--purple);color:#fff;border:none;padding:9px 26px;border-radius:6px;font-size:14px;
+    font-weight:500;cursor:pointer;font-family:'Roboto',sans-serif;}
+  .gf-submit-btn:hover{background:var(--purple-dark);}
+  .gf-clear-link{color:var(--purple);font-size:13px;cursor:pointer;background:none;border:none;font-family:'Roboto',sans-serif;}
+  .gf-footer-note{font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:24px;}
+
+  /* ===== SUCCESS VIEW ===== */
+  .gf-success-card{background:#fff;border:1px solid var(--line);border-top:10px solid var(--purple);border-radius:8px;
+    padding:40px 32px;text-align:center;}
+  .gf-check{width:52px;height:52px;border-radius:50%;background:#E6F4EA;color:var(--green);display:flex;
+    align-items:center;justify-content:center;margin:0 auto 18px;font-size:26px;}
+  .gf-success-card h2{font-size:18px;font-weight:400;margin-bottom:6px;}
+  .gf-success-card p{font-size:13.5px;color:var(--ink-soft);margin-bottom:4px;}
+  .gf-success-links{margin-top:20px;font-size:13px;}
+  .gf-success-links a{color:var(--purple);text-decoration:none;cursor:pointer;font-weight:500;}
+  .gf-success-links a:hover{text-decoration:underline;}
+
+  /* ===== SHEETS VIEW ===== */
+  .sheet-wrap{max-width:1100px;margin:16px auto 60px;padding:0 12px;}
+  .sheet-toolbar{background:#fff;border:1px solid var(--line);border-radius:8px 8px 0 0;padding:12px 18px;
+    display:flex;align-items:center;gap:14px;}
+  .sheet-toolbar .sheet-icon{width:30px;height:30px;background:#0F9D58;border-radius:6px;display:flex;align-items:center;
+    justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0;}
+  .sheet-toolbar h3{font-size:15px;font-weight:500;margin:0;}
+  .sheet-toolbar span{font-size:11.5px;color:var(--ink-soft);}
+  .sheet-toolbar .spacer{flex:1;}
+  .sheet-toolbar button{background:#F1F3F4;border:none;padding:7px 14px;border-radius:5px;font-size:12.5px;
+    font-family:'Roboto',sans-serif;cursor:pointer;color:var(--ink);}
+  .sheet-toolbar button:hover{background:#E4E6E8;}
+  .sheet-table-outer{background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 8px 8px;overflow-x:auto;}
+  table.sheet{border-collapse:collapse;width:100%;font-size:12.5px;}
+  table.sheet th{background:#F8F9FA;border:1px solid #E0E0E0;padding:7px 10px;text-align:left;font-weight:500;
+    color:var(--ink-soft);white-space:nowrap;position:sticky;top:0;}
+  table.sheet td{border:1px solid #E8E8E8;padding:7px 10px;white-space:nowrap;}
+  table.sheet tr:nth-child(even) td{background:#FAFBFC;}
+  .cell-avail{color:var(--green);font-weight:500;}
+  .cell-leave{color:var(--red);font-weight:500;}
+  .row-num{background:#F8F9FA !important;color:var(--ink-soft);text-align:center;font-weight:500;}
+
+  .empty-note{padding:40px;text-align:center;color:var(--ink-soft);font-size:13px;}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  <span>⚠ <b>DEMO — Solution 1 look-alike</b> — visually matches Google Forms + Google Sheets. Real version will run on the client's own Google account.</span>
+  <button onclick="location.reload()">↻ Reset Demo</button>
+</div>
+
+<div class="gf-tabs">
+  <button class="active" id="tabForm" onclick="switchView('form')">📋 The Form (volunteer side)</button>
+  <button id="tabSheet" onclick="switchView('sheet')">📊 Responses Sheet (admin side)</button>
+</div>
+
+<!-- ============ FORM VIEW ============ -->
+<div class="view active" id="view-form">
+  <div class="gf-wrap" id="formWrap">
+    <div class="gf-card header-card">
+      <h1 class="gf-title">Volunteer Monthly Availability — August 2026</h1>
+      <p class="gf-desc">Please mark your availability for each seva category below and submit. This form is collected fresh every month via Google Forms and stored automatically in a linked Google Sheet.</p>
+      <div class="gf-required-note">* Indicates a required question</div>
+    </div>
+
+    <div class="gf-q-card">
+      <div class="gf-q-label">Your Name<span class="req">*</span></div>
+      <select class="gf-select" id="gVolunteer">
+        <option value="">Choose</option>
+      </select>
+    </div>
+
+    <div class="gf-q-card">
+      <div class="gf-q-label">Month<span class="req">*</span></div>
+      <select class="gf-select" id="gMonth">
+        <option value="2026-08" selected>August 2026</option>
+        <option value="2026-09">September 2026</option>
+      </select>
+    </div>
+
+    <div class="gf-q-card" id="eventsCard">
+      <div class="gf-q-label" style="margin-bottom:4px;">Availability by Seva Category<span class="req">*</span></div>
+      <div id="eventBlocks"></div>
+    </div>
+
+    <div class="gf-q-card">
+      <div class="gf-q-label">Remarks (optional)</div>
+      <textarea class="gf-textarea" id="gRemarks" placeholder="Your answer"></textarea>
+    </div>
+
+    <div class="gf-footer">
+      <button class="gf-submit-btn" onclick="submitGForm()">Submit</button>
+      <button class="gf-clear-link" onclick="clearGForm()">Clear form</button>
+    </div>
+    <div class="gf-footer-note">Never submit passwords through Google Forms.<br>This content is neither created nor endorsed by Google. — <a style="color:var(--purple);">Terms of Service</a> · <a style="color:var(--purple);">Privacy Policy</a></div>
+  </div>
+
+  <div class="gf-wrap" id="successWrap" style="display:none;">
+    <div class="gf-success-card">
+      <div class="gf-check">✓</div>
+      <h2>Your response has been recorded.</h2>
+      <p id="successSub">Thanks for confirming your availability for August 2026.</p>
+      <div class="gf-success-links">
+        <a onclick="clearGForm()">Submit another response</a>
+      </div>
+    </div>
+    <div class="gf-footer-note">This content is neither created nor endorsed by Google.</div>
+  </div>
+</div>
+
+<!-- ============ SHEETS VIEW ============ -->
+<div class="view" id="view-sheet">
+  <div class="sheet-wrap">
+    <div class="sheet-toolbar">
+      <div class="sheet-icon">FX</div>
+      <div>
+        <h3>Volunteer Availability — August 2026 (Responses)</h3>
+        <span id="sheetSub">Linked to Google Form · auto-updates on every submission</span>
+      </div>
+      <div class="spacer"></div>
+      <button onclick="alert('In the real Google Sheet, this exports natively via File → Download → Microsoft Excel (.xlsx). No custom code needed.')">⬇ Download as Excel</button>
+    </div>
+    <div class="sheet-table-outer">
+      <table class="sheet" id="sheetTable">
+        <thead id="sheetHead"></thead>
+        <tbody id="sheetBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const volunteers = [
+  'Ramesh Kumar Sahu','Sunita Verma','Ajay Netam','Pooja Sinha','Manoj Baghel',
+  'Kavita Thakur','Deepak Chandrakar','Anjali Yadav','Suresh Patel','Rekha Devi',
+  'Vikram Singh','Meena Kashyap'
+];
+const eventCats = ['Morning Aarti','Kitchen Sewa','Prasad Distribution','Cleaning Sewa','Reception Desk','Evening Aarti'];
+
+let responses = [
+  {ts:'02/07/2026 09:14:22', name:'Ramesh Kumar Sahu', vals:['Available','Available','Leave','Available','Available','Available'], remarks:'Free all weekdays'},
+  {ts:'02/07/2026 10:02:11', name:'Sunita Verma', vals:['Available','Leave','Available','Available','Available','Leave'], remarks:'On leave 15-18 Aug'},
+  {ts:'03/07/2026 08:40:57', name:'Pooja Sinha', vals:['Available','Available','Available','Available','Available','Available'], remarks:''},
+  {ts:'03/07/2026 11:20:03', name:'Kavita Thakur', vals:['Leave','Leave','Available','Available','Leave','Available'], remarks:'Only evenings'},
+  {ts:'04/07/2026 07:55:41', name:'Suresh Patel', vals:['Available','Available','Leave','Leave','Available','Available'], remarks:''},
+];
+
+function switchView(v){
+  document.getElementById('tabForm').classList.toggle('active', v==='form');
+  document.getElementById('tabSheet').classList.toggle('active', v==='sheet');
+  document.getElementById('view-form').classList.toggle('active', v==='form');
+  document.getElementById('view-sheet').classList.toggle('active', v==='sheet');
+  if(v==='sheet') renderSheet();
+}
+
+function populateVolunteers(){
+  const sel = document.getElementById('gVolunteer');
+  sel.innerHTML = '<option value="">Choose</option>' + volunteers.map(v=>`<option value="${v}">${v}</option>`).join('');
+}
+function renderEventBlocks(){
+  document.getElementById('eventBlocks').innerHTML = eventCats.map((ev,i)=>`
+    <div class="gf-event-block">
+      <div class="ev-name">${ev}</div>
+      <div class="gf-radios-inline">
+        <span class="gf-radio-row"><input type="radio" name="ge_${i}" id="ge_${i}_a" value="Available" checked><label for="ge_${i}_a">Available</label></span>
+        <span class="gf-radio-row"><input type="radio" name="ge_${i}" id="ge_${i}_l" value="Leave"><label for="ge_${i}_l">Leave</label></span>
+      </div>
+    </div>`).join('');
+}
+
+function submitGForm(){
+  const name = document.getElementById('gVolunteer').value;
+  if(!name){ alert('Kripya apna naam select karein / Please select your name — this field is required.'); return; }
+  const remarks = document.getElementById('gRemarks').value.trim();
+  const vals = eventCats.map((ev,i)=>document.querySelector(`input[name="ge_${i}"]:checked`).value);
+  const now = new Date();
+  const ts = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  responses.push({ts, name, vals, remarks});
+
+  document.getElementById('formWrap').style.display = 'none';
+  document.getElementById('successWrap').style.display = 'block';
+  document.getElementById('successSub').textContent = `Thanks for confirming your availability, ${name.split(' ')[0]}.`;
+}
+function clearGForm(){
+  document.getElementById('formWrap').style.display = 'block';
+  document.getElementById('successWrap').style.display = 'none';
+  document.getElementById('gVolunteer').value = '';
+  document.getElementById('gRemarks').value = '';
+  renderEventBlocks();
+}
+function renderSheet(){
+  document.getElementById('sheetSub').textContent = `Linked to Google Form · ${responses.length} responses so far`;
+  let head = '<tr><th class="row-num">#</th><th>Timestamp</th><th>Your Name</th>' +
+    eventCats.map(e=>`<th>${e}</th>`).join('') + '<th>Remarks</th></tr>';
+  document.getElementById('sheetHead').innerHTML = head;
+
+  document.getElementById('sheetBody').innerHTML = responses.map((r,i)=>{
+    const cells = r.vals.map(v=>`<td class="${v==='Available'?'cell-avail':'cell-leave'}">${v}</td>`).join('');
+    return `<tr><td class="row-num">${i+1}</td><td>${r.ts}</td><td>${r.name}</td>${cells}<td>${r.remarks||''}</td></tr>`;
+  }).join('');
+}
+
+populateVolunteers();
+renderEventBlocks();
+</script>
+</body>
+</html>

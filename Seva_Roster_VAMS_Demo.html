@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seva Roster — Volunteer Availability System (Live Demo)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --navy:#16233F;
+    --navy-2:#1F3157;
+    --paper:#F3F4F8;
+    --paper-2:#FFFFFF;
+    --line:#DADFEA;
+    --marigold:#E2A03D;
+    --marigold-dark:#B87F27;
+    --green:#3C8B6B;
+    --green-bg:#E6F3EC;
+    --red:#C1483D;
+    --red-bg:#FBEAE8;
+    --ink:#1B2130;
+    --ink-soft:#5B6478;
+    --radius:10px;
+    --font-head:'Sora',sans-serif;
+    --font-body:'Inter',sans-serif;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap');
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--font-body);background:var(--paper);color:var(--ink);}
+  h1,h2,h3,h4{font-family:var(--font-head);margin:0;letter-spacing:-0.01em;}
+  ::selection{background:var(--marigold);color:#fff;}
+
+  /* ===== Demo banner ===== */
+  .demo-banner{background:var(--navy);color:#EFE3C4;font-family:'JetBrains Mono',monospace;font-size:12.5px;
+    padding:8px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+  .demo-banner b{color:var(--marigold);}
+  .demo-banner button{background:none;border:1px solid #EFE3C455;color:#EFE3C4;font-family:inherit;font-size:11.5px;
+    padding:4px 10px;border-radius:6px;cursor:pointer;}
+  .demo-banner button:hover{border-color:var(--marigold);color:var(--marigold);}
+
+  /* ===== Top nav ===== */
+  .topbar{background:var(--paper-2);border-bottom:1px solid var(--line);padding:0 24px;display:flex;align-items:center;
+    justify-content:space-between;height:64px;position:sticky;top:0;z-index:50;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{width:34px;height:34px;border-radius:8px;background:var(--navy);display:flex;align-items:center;justify-content:center;
+    color:var(--marigold);font-family:var(--font-head);font-weight:800;font-size:15px;flex-shrink:0;}
+  .brand-text h1{font-size:16px;color:var(--navy);}
+  .brand-text span{font-size:11px;color:var(--ink-soft);letter-spacing:.04em;text-transform:uppercase;}
+  .nav-tabs{display:flex;gap:4px;background:var(--paper);padding:4px;border-radius:10px;}
+  .nav-tabs button{border:none;background:transparent;padding:8px 16px;border-radius:7px;font-family:var(--font-head);
+    font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:.15s;}
+  .nav-tabs button.active{background:var(--navy);color:#fff;}
+  .nav-tabs button:not(.active):hover{color:var(--navy);}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ===== Public form page ===== */
+  .public-wrap{max-width:720px;margin:0 auto;padding:40px 20px 80px;}
+  .hero{margin-bottom:28px;}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--marigold-dark);letter-spacing:.08em;
+    text-transform:uppercase;margin-bottom:8px;display:block;}
+  .hero h2{font-size:28px;color:var(--navy);margin-bottom:8px;}
+  .hero p{color:var(--ink-soft);font-size:14.5px;line-height:1.6;max-width:56ch;}
+
+  .card{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);padding:28px;}
+  .field{margin-bottom:20px;}
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:7px;}
+  .field .hint{font-size:12px;color:var(--ink-soft);font-weight:400;margin-left:6px;}
+  select,input[type=text],input[type=month],textarea{
+    width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:7px;font-family:var(--font-body);
+    font-size:14px;color:var(--ink);background:#fff;transition:.15s;}
+  select:focus,input:focus,textarea:focus{outline:none;border-color:var(--navy);}
+  textarea{resize:vertical;min-height:70px;}
+
+  .roster-table{width:100%;border-collapse:collapse;margin-top:6px;}
+  .roster-table th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);
+    padding:0 0 10px;border-bottom:1.5px solid var(--line);font-weight:600;}
+  .roster-table td{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;}
+  .roster-table tr:last-child td{border-bottom:none;}
+  .radio-group{display:flex;gap:8px;}
+  .radio-pill{position:relative;}
+  .radio-pill input{position:absolute;opacity:0;pointer-events:none;}
+  .radio-pill label{display:inline-block;padding:6px 14px;border:1.5px solid var(--line);border-radius:20px;
+    font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink-soft);transition:.15s;user-select:none;}
+  .radio-pill input:checked + label.avail{background:var(--green-bg);border-color:var(--green);color:var(--green);}
+  .radio-pill input:checked + label.leave{background:var(--red-bg);border-color:var(--red);color:var(--red);}
+
+  .btn{font-family:var(--font-head);font-weight:600;font-size:13.5px;border:none;border-radius:8px;padding:12px 22px;
+    cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:8px;}
+  .btn-primary{background:var(--navy);color:#fff;}
+  .btn-primary:hover{background:var(--navy-2);}
+  .btn-primary:disabled{background:#B7BCC9;cursor:not-allowed;}
+  .btn-ghost{background:transparent;color:var(--navy);border:1.5px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--navy);}
+  .btn-marigold{background:var(--marigold);color:#3A2A08;}
+  .btn-marigold:hover{background:var(--marigold-dark);color:#fff;}
+  .btn-sm{padding:7px 13px;font-size:12px;border-radius:6px;}
+  .btn-danger-ghost{background:transparent;border:1.5px solid var(--red-bg);color:var(--red);}
+  .btn-danger-ghost:hover{background:var(--red-bg);}
+
+  .form-footer{display:flex;justify-content:space-between;align-items:center;margin-top:24px;}
+  .stamp-note{font-size:12px;color:var(--ink-soft);}
+
+  .success-card{text-align:center;padding:50px 30px;}
+  .success-check{width:56px;height:56px;border-radius:50%;background:var(--green-bg);color:var(--green);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:26px;}
+  .success-card h3{font-size:20px;color:var(--navy);margin-bottom:8px;}
+  .success-card p{color:var(--ink-soft);font-size:13.5px;margin-bottom:22px;}
+
+  /* ===== Admin ===== */
+  .admin-shell{display:flex;min-height:calc(100vh - 64px - 34px);}
+  .sidebar{width:220px;background:var(--paper-2);border-right:1px solid var(--line);padding:22px 14px;flex-shrink:0;}
+  .side-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;font-size:13.5px;font-weight:600;
+    color:var(--ink-soft);cursor:pointer;margin-bottom:2px;}
+  .side-link .dot{width:6px;height:6px;border-radius:50%;background:var(--line);flex-shrink:0;}
+  .side-link.active{background:var(--navy);color:#fff;}
+  .side-link.active .dot{background:var(--marigold);}
+  .side-link:not(.active):hover{background:var(--paper);color:var(--navy);}
+  .side-foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);}
+  .admin-main{flex:1;padding:32px 36px;max-width:1180px;}
+  .admin-panel{display:none;}
+  .admin-panel.active{display:block;}
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;flex-wrap:wrap;gap:12px;}
+  .panel-head h2{font-size:22px;color:var(--navy);}
+  .panel-head p{font-size:13px;color:var(--ink-soft);margin-top:4px;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px;}
+  .stat-card{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;}
+  .stat-card .num{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--navy);}
+  .stat-card .lbl{font-size:12px;color:var(--ink-soft);margin-top:4px;}
+  .stat-card.accent{border-color:var(--marigold);}
+  .stat-card.accent .num{color:var(--marigold-dark);}
+
+  table.data-table{width:100%;border-collapse:collapse;background:var(--paper-2);border:1px solid var(--line);
+    border-radius:var(--radius);overflow:hidden;}
+  table.data-table th{text-align:left;background:var(--navy);color:#EFE3C4;font-size:11px;text-transform:uppercase;
+    letter-spacing:.04em;padding:11px 14px;font-weight:600;}
+  table.data-table td{padding:11px 14px;font-size:13.5px;border-bottom:1px solid var(--line);}
+  table.data-table tr:nth-child(even) td{background:#FAFAFC;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:600;}
+  .badge.avail{background:var(--green-bg);color:var(--green);}
+  .badge.leave{background:var(--red-bg);color:var(--red);}
+  .badge.neutral{background:#EEF0F5;color:var(--ink-soft);}
+
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+  .toolbar select, .toolbar input{padding:8px 11px;border:1.5px solid var(--line);border-radius:7px;font-size:12.5px;
+    font-family:var(--font-body);background:#fff;}
+  .toolbar .spacer{flex:1;}
+
+  .modal-bg{position:fixed;inset:0;background:#16233Fcc;display:none;align-items:center;justify-content:center;z-index:100;padding:20px;}
+  .modal-bg.active{display:flex;}
+  .modal{background:#fff;border-radius:12px;padding:26px;max-width:420px;width:100%;}
+  .modal h3{font-size:16px;color:var(--navy);margin-bottom:16px;}
+
+  /* login */
+  .login-wrap{max-width:380px;margin:80px auto;}
+  .login-card{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);padding:34px;}
+  .login-card .brand-mark{margin:0 auto 16px;}
+  .login-card h2{text-align:center;font-size:19px;color:var(--navy);margin-bottom:4px;}
+  .login-card p.sub{text-align:center;font-size:12.5px;color:var(--ink-soft);margin-bottom:22px;}
+  .demo-creds{background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:10px 12px;font-size:12px;
+    font-family:'JetBrains Mono',monospace;color:var(--ink-soft);margin-bottom:18px;line-height:1.7;}
+  .demo-creds b{color:var(--navy);}
+  .err{color:var(--red);font-size:12.5px;margin-top:8px;display:none;}
+
+  .empty-state{text-align:center;padding:50px 20px;color:var(--ink-soft);font-size:13.5px;}
+
+  .close-x{position:absolute;top:14px;right:16px;cursor:pointer;color:var(--ink-soft);font-size:20px;line-height:1;}
+  .form-row-modal{position:relative;}
+
+  @media print{
+    .demo-banner,.topbar,.sidebar,.no-print{display:none !important;}
+    .admin-main{padding:0;max-width:100%;}
+    body{background:#fff;}
+  }
+  @media (max-width:900px){
+    .admin-shell{flex-direction:column;}
+    .sidebar{width:100%;display:flex;overflow-x:auto;gap:4px;padding:12px;}
+    .side-link{white-space:nowrap;}
+    .stat-grid{grid-template-columns:repeat(2,1fr);}
+    .nav-tabs{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  <span>⚠ <b>LIVE DEMO</b> — sample data preloaded · nothing is emailed or saved to a server · refresh resets everything</span>
+  <button onclick="location.reload()">↻ Reset Demo</button>
+</div>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">VS</div>
+    <div class="brand-text">
+      <h1>Seva Roster</h1>
+      <span>Volunteer Availability System</span>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="active" id="tabPublicBtn" onclick="switchTab('public')">Volunteer Form</button>
+    <button id="tabAdminBtn" onclick="switchTab('admin')">Admin Panel</button>
+  </div>
+</div>
+
+<!-- ============ PUBLIC FORM VIEW ============ -->
+<div class="view active" id="view-public">
+  <div class="public-wrap" id="publicFormWrap">
+    <div class="hero">
+      <span class="eyebrow">Monthly Availability · August 2026</span>
+      <h2>Mark your seva availability</h2>
+      <p>Select your name, mark Available or Leave for each seva category below, add remarks if needed, and submit. Takes under a minute.</p>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>Your Name</label>
+        <select id="fVolunteer">
+          <option value="">— Select your name —</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Month <span class="hint">(auto-selected)</span></label>
+        <input type="month" id="fMonth" value="2026-08">
+      </div>
+
+      <div class="field">
+        <label>Availability by Seva Category</label>
+        <table class="roster-table" id="eventRosterTable">
+          <thead><tr><th>Seva Category</th><th style="width:220px;">Status</th></tr></thead>
+          <tbody id="eventRosterBody"></tbody>
+        </table>
+      </div>
+
+      <div class="field">
+        <label>Remarks <span class="hint">(optional)</span></label>
+        <textarea id="fRemarks" placeholder="e.g. Available only after 6 PM on weekdays..."></textarea>
+      </div>
+
+      <div class="form-footer">
+        <span class="stamp-note" id="formStatusNote"></span>
+        <button class="btn btn-primary" onclick="submitAvailability()">Submit Availability →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="public-wrap" id="publicSuccessWrap" style="display:none;">
+    <div class="card success-card">
+      <div class="success-check">✓</div>
+      <h3>Availability submitted</h3>
+      <p id="successDetail">Thank you — your response for August 2026 has been recorded.</p>
+      <button class="btn btn-ghost" onclick="resetPublicForm()">Submit another response</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ADMIN LOGIN ============ -->
+<div class="view" id="view-adminlogin">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark">VS</div>
+      <h2>Admin Sign In</h2>
+      <p class="sub">Seva Roster coordination dashboard</p>
+      <div class="demo-creds">
+        <b>Demo login</b><br>
+        Username: admin<br>
+        Password: admin123
+      </div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="admin">
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Password</label>
+        <input type="text" id="loginPass" placeholder="admin123">
+      </div>
+      <div class="err" id="loginErr">Incorrect username or password.</div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:10px;" onclick="tryLogin()">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ADMIN PANEL ============ -->
+<div class="view" id="view-admin">
+  <div class="admin-shell">
+    <div class="sidebar">
+      <div class="side-link active" data-panel="dashboard" onclick="switchAdminPanel('dashboard')"><span class="dot"></span>Dashboard</div>
+      <div class="side-link" data-panel="submissions" onclick="switchAdminPanel('submissions')"><span class="dot"></span>Submissions</div>
+      <div class="side-link" data-panel="volunteers" onclick="switchAdminPanel('volunteers')"><span class="dot"></span>Volunteers</div>
+      <div class="side-link" data-panel="events" onclick="switchAdminPanel('events')"><span class="dot"></span>Seva Categories</div>
+      <div class="side-link" data-panel="reports" onclick="switchAdminPanel('reports')"><span class="dot"></span>Reports & Export</div>
+      <div class="side-foot">
+        <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;" onclick="logout()">Log Out</button>
+      </div>
+    </div>
+
+    <div class="admin-main">
+      <!-- DASHBOARD -->
+      <div class="admin-panel active" id="panel-dashboard">
+        <div class="panel-head">
+          <div><h2>Dashboard</h2><p>Overview for August 2026</p></div>
+        </div>
+        <div class="stat-grid" id="statGrid"></div>
+        <h3 style="font-size:14px;color:var(--navy);margin-bottom:10px;">Volunteers yet to respond this month</h3>
+        <table class="data-table"><thead><tr><th>Name</th><th>Department</th><th>Phone</th></tr></thead>
+          <tbody id="pendingBody"></tbody></table>
+      </div>
+
+      <!-- SUBMISSIONS -->
+      <div class="admin-panel" id="panel-submissions">
+        <div class="panel-head">
+          <div><h2>Submissions</h2><p id="subCountNote">All responses across months</p></div>
+        </div>
+        <div class="toolbar no-print">
+          <select id="filMonth" onchange="renderSubmissions()"></select>
+          <select id="filEvent" onchange="renderSubmissions()"></select>
+          <select id="filStatus" onchange="renderSubmissions()">
+            <option value="">All Status</option>
+            <option value="Available">Available</option>
+            <option value="Leave">Leave</option>
+          </select>
+          <input type="text" id="filSearch" placeholder="Search volunteer..." oninput="renderSubmissions()">
+          <div class="spacer"></div>
+          <button class="btn btn-marigold btn-sm" onclick="exportSubmissionsExcel()">⬇ Export Excel</button>
+        </div>
+        <table class="data-table"><thead><tr><th>Volunteer</th><th>Month</th><th>Seva Category</th><th>Status</th><th>Remarks</th><th>Submitted</th></tr></thead>
+          <tbody id="submissionsBody"></tbody></table>
+      </div>
+
+      <!-- VOLUNTEERS -->
+      <div class="admin-panel" id="panel-volunteers">
+        <div class="panel-head">
+          <div><h2>Volunteers</h2><p id="volCountNote">Manage the volunteer roster</p></div>
+          <button class="btn btn-primary btn-sm" onclick="openVolunteerModal()">+ Add Volunteer</button>
+        </div>
+        <table class="data-table"><thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Phone</th><th></th></tr></thead>
+          <tbody id="volunteersBody"></tbody></table>
+      </div>
+
+      <!-- EVENTS -->
+      <div class="admin-panel" id="panel-events">
+        <div class="panel-head">
+          <div><h2>Seva Categories</h2><p>Event / seva types shown on the volunteer form</p></div>
+          <button class="btn btn-primary btn-sm" onclick="openEventModal()">+ Add Category</button>
+        </div>
+        <table class="data-table"><thead><tr><th>Seva Category</th><th>Active on current form</th><th></th></tr></thead>
+          <tbody id="eventsBody"></tbody></table>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="admin-panel" id="panel-reports">
+        <div class="panel-head">
+          <div><h2>Reports & Export</h2><p>Monthly summary, ready for print or Excel</p></div>
+        </div>
+        <div class="toolbar no-print">
+          <select id="repMonth" onchange="renderReport()"></select>
+          <div class="spacer"></div>
+          <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨 Print / Save PDF</button>
+          <button class="btn btn-marigold btn-sm" onclick="exportReportExcel()">⬇ Export Excel</button>
+        </div>
+        <h3 style="font-size:15px;color:var(--navy);margin:18px 0 10px;" id="reportTitle"></h3>
+        <table class="data-table" id="reportTable"><thead id="reportHead"></thead><tbody id="reportBody"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Volunteer modal -->
+<div class="modal-bg" id="volunteerModalBg">
+  <div class="modal form-row-modal">
+    <span class="close-x" onclick="closeModal('volunteerModalBg')">&times;</span>
+    <h3 id="volunteerModalTitle">Add Volunteer</h3>
+    <input type="hidden" id="volEditId">
+    <div class="field"><label>Full Name</label><input type="text" id="volName"></div>
+    <div class="field"><label>Department / Team</label><input type="text" id="volDept" placeholder="e.g. Kitchen Sewa"></div>
+    <div class="field"><label>Phone</label><input type="text" id="volPhone" placeholder="e.g. 98xxxxxx21"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="saveVolunteer()">Save Volunteer</button>
+  </div>
+</div>
+
+<!-- Event modal -->
+<div class="modal-bg" id="eventModalBg">
+  <div class="modal form-row-modal">
+    <span class="close-x" onclick="closeModal('eventModalBg')">&times;</span>
+    <h3 id="eventModalTitle">Add Seva Category</h3>
+    <input type="hidden" id="evEditId">
+    <div class="field"><label>Category Name</label><input type="text" id="evName" placeholder="e.g. Reception Desk"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="saveEvent()">Save Category</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   IN-MEMORY DEMO DATA (resets on refresh — this is a demo)
+   ========================================================= */
+let volunteers = [
+  {id:'V001', name:'Ramesh Kumar Sahu', dept:'Kitchen Sewa', phone:'9827001122'},
+  {id:'V002', name:'Sunita Verma', dept:'Reception', phone:'9827002233'},
+  {id:'V003', name:'Ajay Netam', dept:'Cleaning Sewa', phone:'9827003344'},
+  {id:'V004', name:'Pooja Sinha', dept:'Prasad Sewa', phone:'9827004455'},
+  {id:'V005', name:'Manoj Baghel', dept:'Parking & Security', phone:'9827005566'},
+  {id:'V006', name:'Kavita Thakur', dept:'Kitchen Sewa', phone:'9827006677'},
+  {id:'V007', name:'Deepak Chandrakar', dept:'Reception', phone:'9827007788'},
+  {id:'V008', name:'Anjali Yadav', dept:'Cleaning Sewa', phone:'9827008899'},
+  {id:'V009', name:'Suresh Patel', dept:'Prasad Sewa', phone:'9827009900'},
+  {id:'V010', name:'Rekha Devi', dept:'Kitchen Sewa', phone:'9827010011'},
+  {id:'V011', name:'Vikram Singh', dept:'Parking & Security', phone:'9827011122'},
+  {id:'V012', name:'Meena Kashyap', dept:'Reception', phone:'9827012233'},
+];
+
+let events = [
+  {id:'E1', name:'Morning Aarti'},
+  {id:'E2', name:'Kitchen Sewa'},
+  {id:'E3', name:'Prasad Distribution'},
+  {id:'E4', name:'Cleaning Sewa'},
+  {id:'E5', name:'Reception Desk'},
+  {id:'E6', name:'Evening Aarti'},
+];
+
+// pre-seed a handful of submissions so admin panel isn't empty on load
+let submissions = [];
+let sIdCounter = 1;
+function seedSubmission(volId, month, remarks, statuses, ts){
+  events.forEach(ev=>{
+    submissions.push({
+      id: sIdCounter++,
+      volId, month,
+      eventId: ev.id,
+      status: statuses[ev.id] || 'Available',
+      remarks: remarks || '',
+      ts
+    });
+  });
+}
+seedSubmission('V001','2026-08','Free all weekdays',{E1:'Available',E2:'Available',E3:'Leave',E4:'Available',E5:'Available',E6:'Available'}, '2026-07-02 09:14');
+seedSubmission('V002','2026-08','On leave 15-18 Aug',{E1:'Available',E2:'Leave',E3:'Available',E4:'Available',E5:'Available',E6:'Leave'}, '2026-07-02 10:02');
+seedSubmission('V004','2026-08','',{E1:'Available',E2:'Available',E3:'Available',E4:'Available',E5:'Available',E6:'Available'}, '2026-07-03 08:40');
+seedSubmission('V006','2026-08','Only evenings',{E1:'Leave',E2:'Leave',E3:'Available',E4:'Available',E5:'Leave',E6:'Available'}, '2026-07-03 11:20');
+seedSubmission('V009','2026-08','',{E1:'Available',E2:'Available',E3:'Leave',E4:'Leave',E5:'Available',E6:'Available'}, '2026-07-04 07:55');
+
+let currentMonth = '2026-08';
+let loggedIn = false;
+
+/* =========================================================
+   PUBLIC FORM
+   ========================================================= */
+function populateVolunteerDropdown(){
+  const sel = document.getElementById('fVolunteer');
+  sel.innerHTML = '<option value="">— Select your name —</option>' +
+    volunteers.map(v=>`<option value="${v.id}">${v.name} (${v.dept})</option>`).join('');
+}
+function renderEventRoster(){
+  const body = document.getElementById('eventRosterBody');
+  body.innerHTML = events.map(ev=>`
+    <tr>
+      <td>${ev.name}</td>
+      <td>
+        <div class="radio-group">
+          <span class="radio-pill">
+            <input type="radio" name="ev_${ev.id}" id="ev_${ev.id}_a" value="Available" checked>
+            <label class="avail" for="ev_${ev.id}_a">Available</label>
+          </span>
+          <span class="radio-pill">
+            <input type="radio" name="ev_${ev.id}" id="ev_${ev.id}_l" value="Leave">
+            <label class="leave" for="ev_${ev.id}_l">Leave</label>
+          </span>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+function submitAvailability(){
+  const volId = document.getElementById('fVolunteer').value;
+  const month = document.getElementById('fMonth').value || '2026-08';
+  const remarks = document.getElementById('fRemarks').value.trim();
+  if(!volId){ alert('Kripya apna naam select karein / Please select your name.'); return; }
+
+  const already = submissions.some(s=>s.volId===volId && s.month===month);
+  const ts = new Date().toISOString().slice(0,16).replace('T',' ');
+  events.forEach(ev=>{
+    const status = document.querySelector(`input[name="ev_${ev.id}"]:checked`).value;
+    submissions.push({id: sIdCounter++, volId, month, eventId: ev.id, status, remarks, ts});
+  });
+
+  const vol = volunteers.find(v=>v.id===volId);
+  document.getElementById('publicFormWrap').style.display = 'none';
+  document.getElementById('publicSuccessWrap').style.display = 'block';
+  document.getElementById('successDetail').textContent =
+    `Thank you, ${vol.name} — your availability for ${monthLabel(month)} has been recorded across ${events.length} seva categories.` +
+    (already ? ' (This updates your earlier response for the same month.)' : '');
+
+  refreshAdminData();
+}
+function resetPublicForm(){
+  document.getElementById('publicFormWrap').style.display = 'block';
+  document.getElementById('publicSuccessWrap').style.display = 'none';
+  document.getElementById('fVolunteer').value = '';
+  document.getElementById('fRemarks').value = '';
+  renderEventRoster();
+}
+function monthLabel(m){
+  if(!m) return '';
+  const [y,mo] = m.split('-');
+  const names = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return `${names[parseInt(mo,10)-1]} ${y}`;
+}
+
+/* =========================================================
+   NAV / TABS
+   ========================================================= */
+function switchTab(tab){
+  document.getElementById('tabPublicBtn').classList.toggle('active', tab==='public');
+  document.getElementById('tabAdminBtn').classList.toggle('active', tab==='admin');
+  document.getElementById('view-public').classList.toggle('active', tab==='public');
+  if(tab==='admin'){
+    document.getElementById('view-public').classList.remove('active');
+    if(loggedIn){
+      document.getElementById('view-admin').classList.add('active');
+      document.getElementById('view-adminlogin').classList.remove('active');
+      refreshAdminData();
+    } else {
+      document.getElementById('view-adminlogin').classList.add('active');
+      document.getElementById('view-admin').classList.remove('active');
+    }
+  } else {
+    document.getElementById('view-admin').classList.remove('active');
+    document.getElementById('view-adminlogin').classList.remove('active');
+  }
+}
+function tryLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if(u==='admin' && p==='admin123'){
+    loggedIn = true;
+    document.getElementById('loginErr').style.display='none';
+    document.getElementById('view-adminlogin').classList.remove('active');
+    document.getElementById('view-admin').classList.add('active');
+    refreshAdminData();
+  } else {
+    document.getElementById('loginErr').style.display='block';
+  }
+}
+function logout(){
+  loggedIn = false;
+  switchTab('public');
+}
+function switchAdminPanel(name){
+  document.querySelectorAll('.side-link').forEach(el=>el.classList.toggle('active', el.dataset.panel===name));
+  document.querySelectorAll('.admin-panel').forEach(el=>el.classList.toggle('active', el.id==='panel-'+name));
+  if(name==='reports') renderReport();
+}
+
+/* =========================================================
+   ADMIN: DASHBOARD
+   ========================================================= */
+function refreshAdminData(){
+  populateFilterDropdowns();
+  renderDashboard();
+  renderSubmissions();
+  renderVolunteers();
+  renderEvents();
+  renderReport();
+}
+function renderDashboard(){
+  const monthSubs = submissions.filter(s=>s.month===currentMonth);
+  const respondedIds = new Set(monthSubs.map(s=>s.volId));
+  const totalLeaveMarks = monthSubs.filter(s=>s.status==='Leave').length;
+
+  document.getElementById('statGrid').innerHTML = `
+    <div class="stat-card"><div class="num">${volunteers.length}</div><div class="lbl">Total Volunteers</div></div>
+    <div class="stat-card accent"><div class="num">${respondedIds.size}</div><div class="lbl">Responded — ${monthLabel(currentMonth)}</div></div>
+    <div class="stat-card"><div class="num">${volunteers.length - respondedIds.size}</div><div class="lbl">Pending Response</div></div>
+    <div class="stat-card"><div class="num">${totalLeaveMarks}</div><div class="lbl">Total Leave Marks</div></div>
+  `;
+
+  const pending = volunteers.filter(v=>!respondedIds.has(v.id));
+  document.getElementById('pendingBody').innerHTML = pending.length
+    ? pending.map(v=>`<tr><td>${v.name}</td><td>${v.dept}</td><td>${v.phone}</td></tr>`).join('')
+    : `<tr><td colspan="3" class="empty-state">Everyone has responded for ${monthLabel(currentMonth)} 🎉</td></tr>`;
+}
+
+/* =========================================================
+   ADMIN: SUBMISSIONS
+   ========================================================= */
+function populateFilterDropdowns(){
+  const months = [...new Set(submissions.map(s=>s.month))].sort();
+  if(!months.includes(currentMonth)) months.push(currentMonth);
+  months.sort();
+  ['filMonth','repMonth'].forEach(id=>{
+    const sel = document.getElementById(id);
+    const prev = sel.value;
+    sel.innerHTML = (id==='filMonth' ? '<option value="">All Months</option>' : '') +
+      months.map(m=>`<option value="${m}">${monthLabel(m)}</option>`).join('');
+    sel.value = prev && months.includes(prev) ? prev : (id==='repMonth' ? currentMonth : '');
+  });
+  const evSel = document.getElementById('filEvent');
+  evSel.innerHTML = '<option value="">All Categories</option>' + events.map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+}
+function renderSubmissions(){
+  const fm = document.getElementById('filMonth').value;
+  const fe = document.getElementById('filEvent').value;
+  const fs = document.getElementById('filStatus').value;
+  const fq = document.getElementById('filSearch').value.toLowerCase().trim();
+
+  let rows = submissions.filter(s=>{
+    if(fm && s.month!==fm) return false;
+    if(fe && s.eventId!==fe) return false;
+    if(fs && s.status!==fs) return false;
+    const vol = volunteers.find(v=>v.id===s.volId);
+    if(fq && !(vol && vol.name.toLowerCase().includes(fq))) return false;
+    return true;
+  }).sort((a,b)=> b.ts.localeCompare(a.ts));
+
+  document.getElementById('subCountNote').textContent = `${rows.length} response${rows.length!==1?'s':''} matching filters`;
+
+  document.getElementById('submissionsBody').innerHTML = rows.length ? rows.map(s=>{
+    const vol = volunteers.find(v=>v.id===s.volId) || {name:'Unknown'};
+    const ev = events.find(e=>e.id===s.eventId) || {name:'Unknown'};
+    return `<tr>
+      <td>${vol.name}</td>
+      <td>${monthLabel(s.month)}</td>
+      <td>${ev.name}</td>
+      <td><span class="badge ${s.status==='Available'?'avail':'leave'}">${s.status}</span></td>
+      <td>${s.remarks ? s.remarks : '<span style="color:var(--ink-soft)">—</span>'}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);">${s.ts}</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="6" class="empty-state">No submissions match these filters.</td></tr>`;
+}
+function exportSubmissionsExcel(){
+  const rows = submissions.map(s=>{
+    const vol = volunteers.find(v=>v.id===s.volId) || {name:'Unknown',dept:''};
+    const ev = events.find(e=>e.id===s.eventId) || {name:'Unknown'};
+    return {Volunteer: vol.name, Department: vol.dept, Month: monthLabel(s.month), 'Seva Category': ev.name,
+      Status: s.status, Remarks: s.remarks, 'Submitted At': s.ts};
+  });
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Submissions');
+  XLSX.writeFile(wb, 'Seva_Roster_Submissions.xlsx');
+}
+
+/* =========================================================
+   ADMIN: VOLUNTEERS
+   ========================================================= */
+function renderVolunteers(){
+  document.getElementById('volCountNote').textContent = `${volunteers.length} volunteers on record`;
+  document.getElementById('volunteersBody').innerHTML = volunteers.map(v=>`
+    <tr>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:12px;">${v.id}</td>
+      <td>${v.name}</td>
+      <td>${v.dept}</td>
+      <td>${v.phone}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="openVolunteerModal('${v.id}')">Edit</button>
+        <button class="btn btn-danger-ghost btn-sm" onclick="deleteVolunteer('${v.id}')">Remove</button>
+      </td>
+    </tr>`).join('');
+}
+function openVolunteerModal(id){
+  document.getElementById('volEditId').value = id || '';
+  if(id){
+    const v = volunteers.find(v=>v.id===id);
+    document.getElementById('volunteerModalTitle').textContent = 'Edit Volunteer';
+    document.getElementById('volName').value = v.name;
+    document.getElementById('volDept').value = v.dept;
+    document.getElementById('volPhone').value = v.phone;
+  } else {
+    document.getElementById('volunteerModalTitle').textContent = 'Add Volunteer';
+    document.getElementById('volName').value = '';
+    document.getElementById('volDept').value = '';
+    document.getElementById('volPhone').value = '';
+  }
+  document.getElementById('volunteerModalBg').classList.add('active');
+}
+function saveVolunteer(){
+  const id = document.getElementById('volEditId').value;
+  const name = document.getElementById('volName').value.trim();
+  const dept = document.getElementById('volDept').value.trim();
+  const phone = document.getElementById('volPhone').value.trim();
+  if(!name){ alert('Naam daalein / Please enter a name.'); return; }
+  if(id){
+    const v = volunteers.find(v=>v.id===id);
+    v.name=name; v.dept=dept; v.phone=phone;
+  } else {
+    const newId = 'V' + String(volunteers.length+1).padStart(3,'0');
+    volunteers.push({id:newId, name, dept, phone});
+  }
+  closeModal('volunteerModalBg');
+  populateVolunteerDropdown();
+  refreshAdminData();
+}
+function deleteVolunteer(id){
+  if(!confirm('Remove this volunteer? Their past submissions will stay in records.')) return;
+  volunteers = volunteers.filter(v=>v.id!==id);
+  populateVolunteerDropdown();
+  refreshAdminData();
+}
+
+/* =========================================================
+   ADMIN: EVENTS / SEVA CATEGORIES
+   ========================================================= */
+function renderEvents(){
+  document.getElementById('eventsBody').innerHTML = events.map(e=>`
+    <tr>
+      <td>${e.name}</td>
+      <td><span class="badge avail">Active</span></td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="openEventModal('${e.id}')">Edit</button>
+        <button class="btn btn-danger-ghost btn-sm" onclick="deleteEvent('${e.id}')">Remove</button>
+      </td>
+    </tr>`).join('');
+}
+function openEventModal(id){
+  document.getElementById('evEditId').value = id || '';
+  if(id){
+    const e = events.find(e=>e.id===id);
+    document.getElementById('eventModalTitle').textContent = 'Edit Seva Category';
+    document.getElementById('evName').value = e.name;
+  } else {
+    document.getElementById('eventModalTitle').textContent = 'Add Seva Category';
+    document.getElementById('evName').value = '';
+  }
+  document.getElementById('eventModalBg').classList.add('active');
+}
+function saveEvent(){
+  const id = document.getElementById('evEditId').value;
+  const name = document.getElementById('evName').value.trim();
+  if(!name){ alert('Category naam daalein.'); return; }
+  if(id){
+    events.find(e=>e.id===id).name = name;
+  } else {
+    events.push({id:'E'+(events.length+1)+'_'+Date.now(), name});
+  }
+  closeModal('eventModalBg');
+  renderEventRoster();
+  refreshAdminData();
+}
+function deleteEvent(id){
+  if(!confirm('Remove this seva category from the form?')) return;
+  events = events.filter(e=>e.id!==id);
+  renderEventRoster();
+  refreshAdminData();
+}
+
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+
+/* =========================================================
+   ADMIN: REPORTS (pivot: volunteer x seva category, for chosen month)
+   ========================================================= */
+function renderReport(){
+  const month = document.getElementById('repMonth').value || currentMonth;
+  document.getElementById('reportTitle').textContent = `Consolidated Availability — ${monthLabel(month)}`;
+
+  let head = '<tr><th>Volunteer</th><th>Department</th>' + events.map(e=>`<th>${e.name}</th>`).join('') + '<th>Remarks</th></tr>';
+  document.getElementById('reportHead').innerHTML = head;
+
+  const rows = volunteers.map(v=>{
+    const subs = submissions.filter(s=>s.volId===v.id && s.month===month);
+    if(!subs.length){
+      return `<tr><td>${v.name}</td><td>${v.dept}</td>` + events.map(()=>'<td><span class="badge neutral">No response</span></td>').join('') + '<td>—</td></tr>';
+    }
+    const remarks = subs[0].remarks;
+    const cells = events.map(ev=>{
+      const s = subs.find(s=>s.eventId===ev.id);
+      if(!s) return '<td><span class="badge neutral">—</span></td>';
+      return `<td><span class="badge ${s.status==='Available'?'avail':'leave'}">${s.status==='Available'?'✓':'✕'}</span></td>`;
+    }).join('');
+    return `<tr><td>${v.name}</td><td>${v.dept}</td>${cells}<td>${remarks||'—'}</td></tr>`;
+  }).join('');
+  document.getElementById('reportBody').innerHTML = rows;
+}
+function exportReportExcel(){
+  const month = document.getElementById('repMonth').value || currentMonth;
+  const rows = volunteers.map(v=>{
+    const subs = submissions.filter(s=>s.volId===v.id && s.month===month);
+    const row = {Volunteer: v.name, Department: v.dept};
+    events.forEach(ev=>{
+      const s = subs.find(s=>s.eventId===ev.id);
+      row[ev.name] = s ? s.status : 'No response';
+    });
+    row['Remarks'] = subs[0] ? subs[0].remarks : '';
+    return row;
+  });
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, monthLabel(month).replace(' ','_'));
+  XLSX.writeFile(wb, `Seva_Roster_Report_${month}.xlsx`);
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+populateVolunteerDropdown();
+renderEventRoster();
+refreshAdminData();
+</script>
+</body>
+</html>

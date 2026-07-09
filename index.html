@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seva Roster — Client Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,440;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0908;
+    --bg-elevated: #141210;
+    --surface: rgba(255,255,255,0.035);
+    --surface-hover: rgba(255,255,255,0.055);
+    --ink: #F2EDE2;
+    --ink-muted: #A79D8A;
+    --ink-faint: #6C6455;
+    --line: rgba(255,255,255,0.09);
+    --line-bright: rgba(255,255,255,0.16);
+    --brass: #D9AC53;
+    --brass-deep: #C4923A;
+    --brass-soft: rgba(217,172,83,0.14);
+    --copper: #CB8F73;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: 64px 24px 48px;
+    overflow-x: hidden;
+  }
+
+  .bg-glow { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .bg-glow span { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.16; }
+  .bg-glow .g1 { width: 46vw; height: 46vw; background: radial-gradient(circle, var(--brass) 0%, transparent 70%); top: -14%; left: -8%; animation: drift1 26s ease-in-out infinite alternate; }
+  .bg-glow .g2 { width: 40vw; height: 40vw; background: radial-gradient(circle, var(--copper) 0%, transparent 70%); bottom: -18%; right: -10%; animation: drift2 32s ease-in-out infinite alternate; }
+  @keyframes drift1 { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(6%,8%) scale(1.12); } }
+  @keyframes drift2 { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(-8%,-6%) scale(1.08); } }
+
+  .grain {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.05; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: 1;
+    background-image: repeating-linear-gradient(to bottom, rgba(255,255,255,0.028) 0px, rgba(255,255,255,0.028) 1px, transparent 1px, transparent 36px);
+    pointer-events: none;
+  }
+
+  .page { position: relative; width: 100%; max-width: 720px; z-index: 2; }
+
+  .corner { position: absolute; width: 16px; height: 16px; pointer-events: none; }
+  .corner::before, .corner::after { content: ''; position: absolute; background: var(--line-bright); }
+  .corner::before { width: 100%; height: 1px; top: 50%; left: 0; }
+  .corner::after { width: 1px; height: 100%; left: 50%; top: 0; }
+  .corner.tl { top: -8px; left: -8px; }
+  .corner.tr { top: -8px; right: -8px; }
+  .corner.bl { bottom: -8px; left: -8px; }
+  .corner.br { bottom: -8px; right: -8px; }
+
+  .masthead { padding-bottom: 36px; border-bottom: 1px solid var(--line); margin-bottom: 40px; opacity: 0; animation: rise 0.8s cubic-bezier(0.16,1,0.3,1) 0.05s forwards; }
+  .status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+  .eyebrow { display: flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 8px 1px rgba(217,172,83,0.65); animation: pulseDot 2.4s ease-in-out infinite; }
+  @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+  .pill { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brass); background: var(--brass-soft); border: 1px solid rgba(217,172,83,0.3); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+
+  h1 { font-family: 'Fraunces', serif; font-weight: 560; font-size: clamp(36px, 6vw, 50px); line-height: 1.05; letter-spacing: -0.015em; margin: 0 0 14px 0; color: var(--ink); }
+  .lede { font-size: 16px; line-height: 1.65; color: var(--ink-muted); max-width: 46ch; margin: 0 0 24px 0; }
+  .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--ink-faint); }
+  .meta-row strong { color: var(--ink-muted); font-weight: 600; }
+  .meta-sep { opacity: 0.6; }
+
+  .slips { display: flex; flex-direction: column; gap: 18px; }
+
+  .slip {
+    position: relative; display: grid; grid-template-columns: 84px 1px 1fr auto; align-items: stretch;
+    text-decoration: none; color: inherit;
+    background: linear-gradient(180deg, var(--surface), rgba(255,255,255,0.015)), var(--bg-elevated);
+    border: 1px solid var(--line); border-top-color: var(--line-bright); border-radius: var(--radius);
+    overflow: hidden; opacity: 0; transform: translateY(18px);
+    animation: rise 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+    transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.2,0.8,0.2,1), background 0.4s ease;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 24px 48px -28px rgba(0,0,0,0.7), 0 2px 8px rgba(0,0,0,0.35);
+  }
+  .slip:nth-of-type(1) { animation-delay: 0.24s; }
+  .slip:nth-of-type(2) { animation-delay: 0.36s; }
+
+  .slip::after {
+    content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+    background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.06) 45%, transparent 90%);
+    transform: skewX(-20deg); transition: left 0.85s cubic-bezier(0.2,0.8,0.2,1); pointer-events: none;
+  }
+  .slip:hover::after { left: 130%; }
+
+  .slip:hover, .slip:focus-visible {
+    border-color: rgba(217,172,83,0.55);
+    background: linear-gradient(180deg, var(--surface-hover), rgba(255,255,255,0.02)), var(--bg-elevated);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 0 0 1px rgba(217,172,83,0.12), 0 28px 56px -22px rgba(217,172,83,0.22), 0 4px 14px rgba(0,0,0,0.45);
+    transform: translateY(-4px); outline: none;
+  }
+  .slip:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+  .slip:active { transform: translateY(-1px) scale(0.995); }
+
+  .slip-number { display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 26px; font-variant-numeric: tabular-nums; color: var(--brass); letter-spacing: 0.02em; transition: text-shadow 0.6s ease; }
+  .slip-number.settled { text-shadow: 0 0 18px rgba(217,172,83,0.45); }
+  .slip-number .digit { display: inline-block; width: 0.62em; text-align: center; }
+
+  .slip-divider { position: relative; background-image: repeating-linear-gradient(to bottom, var(--line-bright) 0, var(--line-bright) 5px, transparent 5px, transparent 11px); }
+  .slip-divider::before, .slip-divider::after { content: ''; position: absolute; left: 50%; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); transform: translateX(-50%); }
+  .slip-divider::before { top: -8px; }
+  .slip-divider::after { bottom: -8px; }
+
+  .slip-body { padding: 22px; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 0; }
+  .slip-tag { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 2px; }
+  .slip-tag svg { width: 13px; height: 13px; stroke-width: 2; }
+  .slip[data-variant="copper"] .slip-tag { color: var(--copper); }
+
+  .slip-title { font-family: 'Fraunces', serif; font-weight: 540; font-size: 21px; letter-spacing: -0.01em; margin: 0; color: var(--ink); }
+  .slip-desc { font-size: 14px; line-height: 1.55; color: var(--ink-muted); margin: 0; max-width: 42ch; }
+
+  .slip-cta { display: flex; align-items: center; gap: 8px; padding: 0 24px; font-family: 'Inter', sans-serif; font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap; transition: color 0.3s ease; }
+  .slip-cta svg { width: 17px; height: 17px; stroke-width: 2; transition: transform 0.35s cubic-bezier(0.2,0.8,0.2,1); }
+  .slip:hover .slip-cta svg { transform: translate(3px, -3px); }
+  .slip:hover .slip-cta { color: var(--brass); }
+
+  .foot { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; opacity: 0; animation: rise 0.8s cubic-bezier(0.16,1,0.3,1) 0.5s forwards; }
+  .foot-note { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 500; color: var(--ink-faint); }
+  .foot-note svg { width: 14px; height: 14px; stroke-width: 2; flex-shrink: 0; }
+  .foot-mark { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: var(--ink-faint); }
+
+  @keyframes rise { to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 620px) {
+    body { padding: 40px 18px 32px; }
+    .slip { grid-template-columns: 56px 1px 1fr; }
+    .slip-cta { display: none; }
+    .slip-number { font-size: 20px; }
+    .slip-body { padding: 18px 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .masthead, .slip, .foot, .eyebrow .dot, .bg-glow span { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .slip { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"><span class="g1"></span><span class="g2"></span></div>
+<div class="grain"></div>
+
+<div class="page">
+  <span class="corner tl"></span>
+  <span class="corner tr"></span>
+  <span class="corner bl"></span>
+  <span class="corner br"></span>
+
+  <header class="masthead">
+    <div class="status-row">
+      <div class="eyebrow"><span class="dot"></span>Client Review</div>
+      <div class="pill">Pending review</div>
+    </div>
+    <h1>Seva Roster</h1>
+    <p class="lede">Two directions for the same volunteer roster system. Open either one below to see how someone would sign up, check in, and get scheduled for seva.</p>
+    <div class="meta-row">
+      <span>Prepared by <strong>GloblCore Tech</strong></span>
+      <span class="meta-sep">·</span>
+      <span id="today-date"></span>
+    </div>
+  </header>
+
+  <main class="slips">
+    <a class="slip" data-variant="brass" href="Seva_Roster_GoogleForms_Demo.html">
+      <span class="slip-number" data-target="01"><span class="digit">0</span><span class="digit">1</span></span>
+      <span class="slip-divider"></span>
+      <span class="slip-body">
+        <span class="slip-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+          Familiar format
+        </span>
+        <h2 class="slip-title">Forms-style sign-up</h2>
+        <p class="slip-desc">Built to feel like the forms your volunteers already fill out — nothing new to learn.</p>
+      </span>
+      <span class="slip-cta">
+        Open demo
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+      </span>
+    </a>
+
+    <a class="slip" data-variant="copper" href="Seva_Roster_VAMS_Demo.html">
+      <span class="slip-number" data-target="02"><span class="digit">0</span><span class="digit">2</span></span>
+      <span class="slip-divider"></span>
+      <span class="slip-body">
+        <span class="slip-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          Custom build
+        </span>
+        <h2 class="slip-title">Seva Roster dashboard</h2>
+        <p class="slip-desc">A dedicated dashboard for scheduling, check-ins, and seva history — built just for your committee.</p>
+      </span>
+      <span class="slip-cta">
+        Open demo
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+      </span>
+    </a>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.35 8.95a1 1 0 0 1-.6.05C8.5 20.5 5 18 5 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C15.51 3.79 18 5 20 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+      Hosted securely for client review
+    </div>
+    <div class="foot-mark">GLOBLCORE TECH</div>
+  </footer>
+</div>
+
+<script>
+  document.getElementById('today-date').textContent =
+    new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function flipNumber(el, delay) {
+    var target = el.getAttribute('data-target');
+    var digitEls = el.querySelectorAll('.digit');
+    if (reduceMotion) { el.classList.add('settled'); return; }
+
+    digitEls.forEach(function (inner, i) {
+      var finalVal = target[i];
+      var ticks = 9 + i * 3;
+      var count = 0;
+      function tick() {
+        count++;
+        inner.textContent = count >= ticks ? finalVal : Math.floor(Math.random() * 10);
+        if (count < ticks) {
+          setTimeout(tick, 40 + count * 5);
+        } else if (i === digitEls.length - 1) {
+          el.classList.add('settled');
+        }
+      }
+      setTimeout(tick, delay + i * 70);
+    });
+  }
+
+  document.querySelectorAll('.slip-number').forEach(function (el, i) {
+    flipNumber(el, 550 + i * 260);
+  });
+
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  document.onkeydown = function (e) {
+    if (e.keyCode === 123 || (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74)) || (e.ctrlKey && e.keyCode === 85)) {
+      return false;
+    }
+  };
+</script>
+</body>
+</html>
